@@ -11,10 +11,6 @@ inputs:
     description: "Optional quality of the build. The possible values are: daily, signed, validated, preview, ga."
     required: false
     default: ""
-  restore-wasm-workload:
-    description: "Restore wasm workload"
-    required: false
-    default: "false"
   skip-env:
     description: "Optional skip environment set."
     required: false
@@ -51,24 +47,6 @@ runs:
           echo "TERM=xterm" | tee -a "$GITHUB_ENV"
         echo "::endgroup::"
       if: ${{ inputs.skip-env == 'false' }}
-
-    # check by `dotnet workload list`
-    - name: Install Wasm workload
-      shell: bash
-      if: ${{ inputs.restore-wasm-workload != 'false' }}
-      run: |
-        echo "::group::Install wasm workload if needed."
-          dotnet workload install wasm-tools
-
-          versions=("${DOTNET_VERSION}")
-          for version in ${versions[@]}; do
-            if [[ "$version" == "10.0.x" ]]; then
-              dotnet workload install wasm-tools-net10
-            fi
-          done
-        echo "::endgroup::"
-      env:
-        DOTNET_VERSION: ${{ inputs.dotnet-version }}
 
     - name: dotnet version
       shell: bash
